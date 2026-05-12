@@ -1,13 +1,13 @@
 /**
- * Universal Registration System - Absensi Pramuka
- * Features: Duplicate prevention, Automated ID generation, Role assignment
+ * Universal Registration System v2.1
+ * Features: PramukaDB Sync, Duplicate prevention
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     const regForm = document.getElementById('registerForm');
     if (!regForm) return;
 
-    regForm.addEventListener('submit', function(e) {
+    regForm.addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const nama = document.getElementById('regNama').value;
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
             nomor = 'AD-' + Math.floor(100 + Math.random() * 900);
         }
 
-        let users = JSON.parse(localStorage.getItem('users') || '[]');
+        let users = await PramukaDB.getUsers();
 
         // Check Duplicates
         const isDuplicate = users.some(u => u.nomor === nomor || u.email === email);
@@ -40,8 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
             foto: '' // Placeholder for profile photo
         };
 
-        users.push(newUser);
-        localStorage.setItem('users', JSON.stringify(users));
+        await PramukaDB.saveUser(newUser);
 
         // Feedback & Redirect
         const btn = this.querySelector('button');

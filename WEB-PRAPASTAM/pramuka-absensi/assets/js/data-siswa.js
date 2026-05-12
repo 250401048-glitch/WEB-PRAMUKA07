@@ -1,6 +1,6 @@
 /**
- * Student Data Management - Admin
- * Features: List, Search, Detail, Add, Delete, Export Excel
+ * Student Data Management - Admin v2.1
+ * Features: PramukaDB Sync, List, Search, Detail, Add, Delete, Export Excel
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -13,25 +13,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let deleteTargetNomor = null;
 
     // ── Helpers ───────────────────────────────────────────────────────────────
-    function getSiswas() {
-        const users = JSON.parse(localStorage.getItem('users') || '[]');
+    async function getSiswas() {
+        const users = await PramukaDB.getUsers();
         return users.filter(u => u.role === 'siswa');
     }
 
-    function getTodayRecords() {
+    async function getTodayRecords() {
         const today   = new Date().toISOString().split('T')[0];
-        const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+        const records = await PramukaDB.getAttendance();
         return records.filter(r => r.date === today);
     }
 
-    function getAllRecords() {
-        return JSON.parse(localStorage.getItem('attendance_records') || '[]');
-    }
-
-    function getTodayStatusForStudent(nomor) {
-        const today = new Date().toISOString().split('T')[0];
-        const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
-        return records.find(r => r.userId === nomor && r.date === today) || null;
+    async function getAllRecords() {
+        return await PramukaDB.getAttendance();
     }
 
     function getDefaultAvatar(nama) {
@@ -39,9 +33,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Stat Cards ────────────────────────────────────────────────────────────
-    function updateStats() {
-        const siswas      = getSiswas();
-        const todayRecs   = getTodayRecords();
+    async function updateStats() {
+        const siswas      = await getSiswas();
+        const todayRecs   = await getTodayRecords();
         const hadirCount  = todayRecs.filter(r => r.status === 'Hadir').length;
         const belumAbsen  = siswas.length - todayRecs.length;
 
@@ -51,8 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Status Badge ──────────────────────────────────────────────────────────
-    function statusBadge(nomor) {
-        const rec = getTodayStatusForStudent(nomor);
+    async function getStatusBadge(nomor) {
+        const today = new Date().toISOString().split('T')[0];
+        const records = await PramukaDB.getAttendance();
+        const rec = records.find(r => r.userId === nomor && r.date === today) || null;
+        
         if (!rec) return '<span class="badge rounded-pill bg-soft-warning text-warning px-3">Belum Absen</span>';
         const map = {
             Hadir: 'success',
@@ -64,8 +61,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Render Table ──────────────────────────────────────────────────────────
-    function renderTable(filter = '') {
-        const siswas   = getSiswas();
+    async function renderTable(filter = '') {
+        const siswas   = await getSiswas();
+        const records  = await PramukaDB.getAttendance();
+        const today    = new Date().toISOString().split('T')[0];
+
         const filtered = siswas.filter(s =>
             s.nama.toLowerCase().includes(filter.toLowerCase()) ||
             s.nomor.toLowerCase().includes(filter.toLowerCase())
@@ -80,8 +80,16 @@ document.addEventListener('DOMContentLoaded', () => {
             emptyState.classList.add('d-none');
             resultCount.textContent = `Menampilkan ${filtered.length} dari ${siswas.length} siswa`;
 
-            filtered.forEach((siswa, index) => {
+            for (const [index, siswa] of filtered.entries()) {
                 const photo = siswa.foto || getDefaultAvatar(siswa.nama);
+                const rec   = records.find(r => r.userId === siswa.nomor && r.date === today);
+                
+                let badge = '<span class="badge rounded-pill bg-soft-warning text-warning px-3">Belum Absen</span>';
+                if (rec) {
+                    const map = { Hadir: 'success', Izin: 'warning', Alpha: 'danger' };
+                    badge = `<span class="badge rounded-pill bg-${map[rec.status]||'secondary'} px-3">${rec.status}</span>`;
+                }
+
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td class="ps-4">
@@ -94,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                     <td><span class="fw-bold text-pramuka">${siswa.nomor}</span></td>
                     <td class="text-muted small">${siswa.email}</td>
-                    <td>${statusBadge(siswa.nomor)}</td>
+                    <td>${badge}</td>
                     <td class="text-center">
                         <div class="d-flex justify-content-center gap-2">
                             <button class="btn btn-soft-success btn-sm rounded-3" title="Lihat Detail"
@@ -109,17 +117,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     </td>
                 `;
                 tableBody.appendChild(tr);
-            });
+            }
         }
     }
 
     // ── Show Detail Modal ─────────────────────────────────────────────────────
-    window.showDetail = function(nomor) {
-        const users  = JSON.parse(localStorage.getItem('users') || '[]');
+    window.showDetail = async function(nomor) {
+        const users  = await PramukaDB.getUsers();
         const siswa  = users.find(u => u.nomor === nomor);
         if (!siswa) return;
 
-        const all    = getAllRecords().filter(r => r.userId === nomor);
+        const all    = (await PramukaDB.getAttendance()).filter(r => r.userId === nomor);
         const hadir  = all.filter(r => r.status === 'Hadir').length;
         const izin   = all.filter(r => r.status === 'Izin').length;
         const alpha  = all.filter(r => r.status === 'Alpha').length;
@@ -142,18 +150,17 @@ document.addEventListener('DOMContentLoaded', () => {
         new bootstrap.Modal(document.getElementById('modalHapusSiswa')).show();
     };
 
-    document.getElementById('btnConfirmHapus').addEventListener('click', () => {
+    document.getElementById('btnConfirmHapus').addEventListener('click', async () => {
         if (!deleteTargetNomor) return;
 
-        // Remove from users
-        let users = JSON.parse(localStorage.getItem('users') || '[]');
-        users = users.filter(u => u.nomor !== deleteTargetNomor);
-        localStorage.setItem('users', JSON.stringify(users));
-
-        // Remove related attendance records
-        let records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
-        records = records.filter(r => r.userId !== deleteTargetNomor);
-        localStorage.setItem('attendance_records', JSON.stringify(records));
+        // Remove from users and attendance
+        await PramukaDB.deleteUser(deleteTargetNomor);
+        
+        // Remove related attendance records from localStorage (Firebase logic handles Firestore)
+        let records = await PramukaDB.getAttendance();
+        for (const r of records.filter(r => r.userId === deleteTargetNomor)) {
+            await PramukaDB.deleteAttendance(r.id);
+        }
 
         deleteTargetNomor = null;
         bootstrap.Modal.getInstance(document.getElementById('modalHapusSiswa')).hide();
@@ -162,14 +169,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ── Add Siswa Form ────────────────────────────────────────────────────────
-    document.getElementById('addSiswaForm').addEventListener('submit', function(e) {
+    document.getElementById('addSiswaForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         const nama     = document.getElementById('addNama').value.trim();
         const nomor    = document.getElementById('addNisn').value.trim();
         const email    = document.getElementById('addEmail').value.trim();
         const password = document.getElementById('addPassword').value.trim();
 
-        let users = JSON.parse(localStorage.getItem('users') || '[]');
+        let users = await PramukaDB.getUsers();
 
         // Duplicate check
         if (users.some(u => u.nomor === nomor || u.email === email)) {
@@ -177,8 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        users.push({ nama, nomor, email, password, role: 'siswa', foto: '' });
-        localStorage.setItem('users', JSON.stringify(users));
+        await PramukaDB.saveUser({ nama, nomor, email, password, role: 'siswa', foto: '' });
 
         bootstrap.Modal.getInstance(document.getElementById('modalAddSiswa')).hide();
         this.reset();
@@ -188,9 +194,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ── Export Excel ──────────────────────────────────────────────────────────
-    btnExport.addEventListener('click', () => {
-        const siswas  = getSiswas();
-        const allRecs = getAllRecords();
+    btnExport.addEventListener('click', async () => {
+        const siswas  = await getSiswas();
+        const allRecs = await getAllRecords();
 
         if (siswas.length === 0) {
             alert('Tidak ada data siswa untuk diekspor!');
@@ -223,6 +229,12 @@ document.addEventListener('DOMContentLoaded', () => {
     searchInput.addEventListener('input', e => renderTable(e.target.value));
 
     // ── Init ──────────────────────────────────────────────────────────────────
-    updateStats();
-    renderTable();
+    PramukaDB.onReady(() => {
+        PramukaDB.onAttendanceChange(() => {
+            updateStats();
+            renderTable(searchInput.value);
+        });
+        updateStats();
+        renderTable();
+    });
 });

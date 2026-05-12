@@ -1,6 +1,6 @@
 /**
- * Student Personal History Logic
- * Features: Monthly Filtering, Status Summary
+ * Student Personal History Logic v2.1
+ * Features: PramukaDB Sync, Monthly Filtering
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -9,8 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterBulan = document.getElementById('filterBulan');
     const emptyState = document.getElementById('emptyState');
 
-    function renderRiwayat(monthQuery = '') {
-        const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+    async function renderRiwayat(monthQuery = '') {
+        const records = await PramukaDB.getAttendance();
         let myRecords = records.filter(r => r.userId === user.nomor);
 
         if (monthQuery) {
@@ -22,9 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const izin = myRecords.filter(r => r.status === 'Izin').length;
         const alpha = myRecords.filter(r => r.status === 'Alpha').length;
 
-        document.getElementById('totalHadir').textContent = hadir;
-        document.getElementById('totalIzin').textContent = izin;
-        document.getElementById('totalAlpha').textContent = alpha;
+        if(document.getElementById('totalHadir')) document.getElementById('totalHadir').textContent = hadir;
+        if(document.getElementById('totalIzin')) document.getElementById('totalIzin').textContent = izin;
+        if(document.getElementById('totalAlpha')) document.getElementById('totalAlpha').textContent = alpha;
 
         if (myRecords.length === 0) {
             tableBody.innerHTML = '';
@@ -50,8 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return 'bg-danger';
     }
 
-    filterBulan.addEventListener('change', (e) => renderRiwayat(e.target.value));
+    if (filterBulan) {
+        filterBulan.addEventListener('change', (e) => renderRiwayat(e.target.value));
+    }
 
-    // Initial Render
-    renderRiwayat();
+    PramukaDB.onReady(() => {
+        PramukaDB.onAttendanceChange(() => renderRiwayat(filterBulan ? filterBulan.value : ''));
+        renderRiwayat();
+    });
 });

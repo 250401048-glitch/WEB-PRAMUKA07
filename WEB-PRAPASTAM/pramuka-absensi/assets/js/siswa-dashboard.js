@@ -1,18 +1,17 @@
 /**
- * Student Dashboard Engine
- * Features: Personalized Feed, Activity Tracking, Identity Sync
+ * Student Dashboard Engine v2.1
+ * Features: PramukaDB Sync, Personalized Feed
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     const user = JSON.parse(localStorage.getItem('currentUser'));
     if (!user || user.role !== 'siswa') {
-        // window.location.href = '../login.html';
         return;
     }
 
     // 1. Render Personal Stats
-    function updatePersonalStats() {
-        const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+    async function updatePersonalStats() {
+        const records = await PramukaDB.getAttendance();
         const myRecords = records.filter(r => r.userId === user.nomor);
         
         const hadir = myRecords.filter(r => r.status === 'Hadir').length;
@@ -26,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if(document.getElementById('bannerName')) document.getElementById('bannerName').textContent = user.nama.split(' ')[0];
     }
 
-    // 2. Render Shared Feeds (Announcements & Achievements)
+    // 2. Render Shared Feeds
     function renderFeeds() {
         const ann = JSON.parse(localStorage.getItem('announcements') || '[]');
         const ach = JSON.parse(localStorage.getItem('prestasi_items') || '[]');
@@ -34,7 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const infoFeed = document.getElementById('studentInfoFeed');
         const achFeed = document.getElementById('studentAchieveFeed');
 
-        // Announcements Feed
         if (infoFeed) {
             if (ann.length === 0) {
                 infoFeed.innerHTML = '<div class="alert alert-light border-0 shadow-sm rounded-4">Belum ada pengumuman hari ini.</div>';
@@ -48,7 +46,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Achievements Feed
         if (achFeed) {
             if (ach.length === 0) {
                 achFeed.innerHTML = '<div class="col-12"><small class="text-muted">Belum ada prestasi terbaru.</small></div>';
@@ -67,6 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    updatePersonalStats();
-    renderFeeds();
+    PramukaDB.onReady(() => {
+        PramukaDB.onAttendanceChange(() => updatePersonalStats());
+        updatePersonalStats();
+        renderFeeds();
+    });
 });

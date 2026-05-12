@@ -5,6 +5,7 @@
 
 const PramukaMain = {
     init: function() {
+        if (typeof PramukaDB !== 'undefined') PramukaDB.init();
         this.sidebar();
         this.theme();
         this.activeMenu();

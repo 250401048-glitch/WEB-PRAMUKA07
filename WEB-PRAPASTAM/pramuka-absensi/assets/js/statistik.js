@@ -1,14 +1,15 @@
 /**
- * Admin Statistics Engine - Advanced Analytics
- * Features: Circular Progress, Multi-chart analysis
+ * Admin Statistics Engine v2.1
+ * Features: PramukaDB Sync, Advanced Analytics
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const totalSiswa = users.filter(u => u.role === 'siswa').length;
+    
+    async function renderAnalytics() {
+        const records = await PramukaDB.getAttendance();
+        const users = await PramukaDB.getUsers();
+        const totalSiswa = users.filter(u => u.role === 'siswa').length;
 
-    function renderAnalytics() {
         if (records.length === 0) return;
 
         // 1. Calculate Percentages
@@ -98,48 +99,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
-
-        // 4. Weekly Line Chart
-        const lineCtx = document.getElementById('weeklyLineChart');
-        if (lineCtx) {
-            new Chart(lineCtx, {
-                type: 'line',
-                data: {
-                    labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
-                    datasets: [
-                        {
-                            label: 'Hadir',
-                            data: [12, 19, 15, 17, 22, 20],
-                            borderColor: '#2E7D32',
-                            backgroundColor: 'rgba(46, 125, 50, 0.1)',
-                            fill: true,
-                            tension: 0.4,
-                            pointRadius: 5,
-                            pointBackgroundColor: '#2E7D32'
-                        },
-                        {
-                            label: 'Izin',
-                            data: [2, 1, 4, 2, 3, 2],
-                            borderColor: '#FFC107',
-                            backgroundColor: 'transparent',
-                            tension: 0.4,
-                            pointRadius: 5,
-                            pointBackgroundColor: '#FFC107'
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { grid: { color: 'rgba(0,0,0,0.05)' } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
     }
 
-    renderAnalytics();
+    PramukaDB.onReady(() => {
+        PramukaDB.onAttendanceChange(() => renderAnalytics());
+        renderAnalytics();
+    });
 });

@@ -1,6 +1,6 @@
 /**
- * Student Profile Management - Dynamic Sync v2.0
- * Features: Image Processing, Multi-field Editing, Data Sync
+ * Student Profile Management - Dynamic Sync v2.1
+ * Features: PramukaDB Sync, Image Processing
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -18,9 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Render Identity
     function renderProfile() {
-        document.getElementById('profNama').textContent = currentUser.nama;
-        document.getElementById('profNisn').textContent = currentUser.nomor;
-        document.getElementById('profEmail').textContent = currentUser.email;
+        if(document.getElementById('profNama')) document.getElementById('profNama').textContent = currentUser.nama;
+        if(document.getElementById('profNisn')) document.getElementById('profNisn').textContent = currentUser.nomor;
+        if(document.getElementById('profEmail')) document.getElementById('profEmail').textContent = currentUser.email;
         
         // Show custom photo or avatar
         if (currentUser.foto) {
@@ -30,13 +30,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Pre-fill Modal Form
-        document.getElementById('inpNama').value = currentUser.nama;
-        document.getElementById('inpEmail').value = currentUser.email;
+        if(document.getElementById('inpNama')) document.getElementById('inpNama').value = currentUser.nama;
+        if(document.getElementById('inpEmail')) document.getElementById('inpEmail').value = currentUser.email;
     }
 
-    // 3. Render Stats (Dynamic from shared logs)
-    function renderStats() {
-        const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+    // 3. Render Stats (Synced via PramukaDB)
+    async function renderStats() {
+        const records = await PramukaDB.getAttendance();
         const myRecords = records.filter(r => r.userId === currentUser.nomor);
         
         const hadir = myRecords.filter(r => r.status === 'Hadir').length;
@@ -44,73 +44,75 @@ document.addEventListener('DOMContentLoaded', () => {
         const total = myRecords.length;
         const ratio = total > 0 ? Math.round((hadir / total) * 100) : 0;
 
-        document.getElementById('statHadir').textContent = hadir + ' Hari';
-        document.getElementById('statIzin').textContent = izin + ' Hari';
-        document.getElementById('statRatio').textContent = ratio + '%';
+        if(document.getElementById('statHadir')) document.getElementById('statHadir').textContent = hadir + ' Hari';
+        if(document.getElementById('statIzin')) document.getElementById('statIzin').textContent = izin + ' Hari';
+        if(document.getElementById('statRatio')) document.getElementById('statRatio').textContent = ratio + '%';
     }
 
     // 4. Handle Photo Upload & Preview
-    inpAvatar.addEventListener('change', function() {
-        const file = this.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                currentPhotoBase64 = e.target.result;
-                profImg.src = currentPhotoBase64; // Instant preview
-                
-                // Auto-save photo instantly
-                saveChanges({ foto: currentPhotoBase64 });
-            };
-            reader.readAsDataURL(file);
-        }
-    });
+    if (inpAvatar) {
+        inpAvatar.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    currentPhotoBase64 = e.target.result;
+                    profImg.src = currentPhotoBase64; // Instant preview
+                    
+                    // Auto-save photo instantly
+                    await saveChanges({ foto: currentPhotoBase64 });
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
 
     // 5. Handle Form Submit (Names/Email/Pass)
-    editForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const updates = {
-            nama: document.getElementById('inpNama').value,
-            email: document.getElementById('inpEmail').value
-        };
+    if (editForm) {
+        editForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const updates = {
+                nama: document.getElementById('inpNama').value,
+                email: document.getElementById('inpEmail').value
+            };
 
-        const newPass = document.getElementById('inpPass').value;
-        if (newPass) updates.password = newPass;
+            const newPass = document.getElementById('inpPass').value;
+            if (newPass) updates.password = newPass;
 
-        saveChanges(updates);
-        
-        // Success feedback
-        const btn = this.querySelector('button[type="submit"]');
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
-        
-        setTimeout(() => {
-            bootstrap.Modal.getInstance(document.getElementById('modalEdit')).hide();
-            location.reload();
-        }, 1000);
-    });
+            await saveChanges(updates);
+            
+            // Success feedback
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+            
+            setTimeout(() => {
+                const modalEl = document.getElementById('modalEdit');
+                if (modalEl) bootstrap.Modal.getInstance(modalEl)?.hide();
+                location.reload();
+            }, 1000);
+        });
+    }
 
-    // 6. Core Save Logic (Syncs Session + User Database)
-    function saveChanges(updates) {
+    // 6. Core Save Logic (Syncs Session + User Database via PramukaDB)
+    async function saveChanges(updates) {
         // Merge updates into local object
         currentUser = { ...currentUser, ...updates };
 
-        // Update global users list
-        let users = JSON.parse(localStorage.getItem('users') || '[]');
-        const idx = users.findIndex(u => u.nomor === currentUser.nomor);
-        
-        if (idx !== -1) {
-            users[idx] = currentUser;
-            localStorage.setItem('users', JSON.stringify(users));
-        }
+        // Save via PramukaDB (Handles Gun.js sync)
+        await PramukaDB.saveUser(currentUser);
 
         // Update session
         localStorage.setItem('currentUser', JSON.stringify(currentUser));
         
-        // Update display without reload if possible
+        // Update display
         renderProfile();
     }
 
     // Init
-    renderProfile();
-    renderStats();
+    PramukaDB.onReady(() => {
+        PramukaDB.onAttendanceChange(() => renderStats());
+        renderProfile();
+        renderStats();
+    });
 });

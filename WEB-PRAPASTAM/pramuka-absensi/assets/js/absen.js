@@ -1,6 +1,6 @@
 /**
- * Student Attendance Logic v2.0
- * Features: Session Gate, Live Clock, Duplicate Check, LocalStorage Persistence
+ * Student Attendance Logic v2.1
+ * Features: PramukaDB Sync, Session Gate, Live Clock, Duplicate Check
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -14,12 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('topName'))  document.getElementById('topName').textContent  = user.nama;
     if (document.getElementById('topNisn'))  document.getElementById('topNisn').textContent   = 'NISN: ' + user.nomor;
 
-    // ── 1. Session Gate ──────────────────────────────────────────────────────
+    // ── 1. Session Gate (Synced via PramukaDB) ────────────────────────────────
     const lockedBox   = document.getElementById('sessionLockedBox');
     const mainCard    = document.getElementById('absenMainCard');
 
-    function applySessionGate() {
-        const isOpen = localStorage.getItem('attendance_session_open') === 'true';
+    function applySessionGate(isOpen) {
         if (isOpen) {
             lockedBox.classList.add('d-none');
             mainCard.classList.remove('d-none');
@@ -29,12 +28,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // React to admin toggling in another tab
-    window.addEventListener('storage', (e) => {
-        if (e.key === 'attendance_session_open') applySessionGate();
+    // Initialize DB listeners
+    PramukaDB.onReady(() => {
+        PramukaDB.onSessionChange((isOpen) => {
+            applySessionGate(isOpen);
+        });
+        checkStatus();
     });
-
-    applySessionGate();
 
     // ── 2. Live Digital Clock ────────────────────────────────────────────────
     function updateClock() {
@@ -54,9 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
     updateClock();
 
     // ── 3. Check if Already Submitted Today ──────────────────────────────────
-    function checkStatus() {
+    async function checkStatus() {
         const today   = new Date().toISOString().split('T')[0];
-        const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+        const records = await PramukaDB.getAttendance();
         const existing = records.find(r => r.userId === user.nomor && r.date === today);
         if (existing) showSuccess(existing.status, existing.time);
     }
@@ -75,8 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── 4. Handle "Hadir" ────────────────────────────────────────────────────
     const btnHadir = document.getElementById('btnHadir');
     if (btnHadir) {
-        btnHadir.addEventListener('click', () => {
-            if (localStorage.getItem('attendance_session_open') !== 'true') {
+        btnHadir.addEventListener('click', async () => {
+            const isOpen = await PramukaDB.getSessionOpen();
+            if (!isOpen) {
                 alert('Sesi absensi belum dibuka oleh pembina!');
                 return;
             }
@@ -87,8 +88,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── 5. Handle "Izin" ─────────────────────────────────────────────────────
     const btnIzin = document.getElementById('btnConfirmIzin');
     if (btnIzin) {
-        btnIzin.addEventListener('click', () => {
-            if (localStorage.getItem('attendance_session_open') !== 'true') {
+        btnIzin.addEventListener('click', async () => {
+            const isOpen = await PramukaDB.getSessionOpen();
+            if (!isOpen) {
                 alert('Sesi absensi belum dibuka oleh pembina!');
                 return;
             }
@@ -101,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── 6. Save Record ───────────────────────────────────────────────────────
-    function saveAbsen(status, reason = '') {
+    async function saveAbsen(status, reason = '') {
         const now = new Date();
         const record = {
             id:       'rec_' + Date.now(),
@@ -112,12 +114,8 @@ document.addEventListener('DOMContentLoaded', () => {
             status,
             alasan:   reason
         };
-        const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
-        records.push(record);
-        localStorage.setItem('attendance_records', JSON.stringify(records));
+        
+        await PramukaDB.addAttendance(record);
         showSuccess(status, record.time);
     }
-
-    // Init
-    checkStatus();
 });

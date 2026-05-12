@@ -1,15 +1,15 @@
 /**
- * Ekspor Manager v2.0 - PRAPASTAM
- * Engine: ExcelJS — Full Table Styling (headers, borders, colors)
- * Features: Multi-sheet styled Excel, ZIP + Foto, Filter Bulan, Per Siswa
+ * Ekspor Manager v2.1 - PRAPASTAM
+ * Engine: ExcelJS — Full Table Styling
+ * Features: PramukaDB Sync, Multi-sheet styled Excel, ZIP + Foto
  */
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // ── Data Helpers ──────────────────────────────────────────────────────────
-    const getSiswas  = () => JSON.parse(localStorage.getItem('users') || '[]').filter(u => u.role === 'siswa');
-    const getAbsensi = () => JSON.parse(localStorage.getItem('attendance_records') || '[]');
-    const getPelatih = () => JSON.parse(localStorage.getItem('coach_attendance') || '[]');
+    // ── Data Helpers (Synced via PramukaDB) ────────────────────────────────────
+    const getSiswas  = async () => (await PramukaDB.getUsers()).filter(u => u.role === 'siswa');
+    const getAbsensi = async () => await PramukaDB.getAttendance();
+    const getPelatih = async () => await PramukaDB.getCoachAttendance();
     const todayStr   = () => new Date().toISOString().split('T')[0];
     const dateStamp  = () => todayStr().replace(/-/g, '');
 
@@ -253,9 +253,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── 1. Ekspor Excel Lengkap ───────────────────────────────────────────────
     document.getElementById('btnExportExcel').addEventListener('click', async () => {
-        const siswas  = getSiswas();
-        const absensi = getAbsensi();
-        const pelatih = getPelatih();
+        const siswas  = await getSiswas();
+        const absensi = await getAbsensi();
+        const pelatih = await getPelatih();
 
         if (!siswas.length && !absensi.length) { alert('Belum ada data!'); return; }
 
@@ -281,9 +281,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── 2. Ekspor ZIP (Excel + Foto) ──────────────────────────────────────────
     document.getElementById('btnExportZip').addEventListener('click', async () => {
-        const siswas  = getSiswas();
-        const absensi = getAbsensi();
-        const pelatih = getPelatih();
+        const siswas  = await getSiswas();
+        const absensi = await getAbsensi();
+        const pelatih = await getPelatih();
 
         showProgress('Memproses ZIP...', 'Mengemas Excel + foto profil');
 
@@ -343,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const bulan = document.getElementById('filterBulan').value;
         if (!bulan) { alert('Pilih bulan!'); return; }
 
-        const absensi = getAbsensi().filter(r => r.date.startsWith(bulan));
+        const absensi = (await getAbsensi()).filter(r => r.date.startsWith(bulan));
         if (!absensi.length) { alert(`Tidak ada data bulan ${bulan}`); return; }
 
         showProgress('Ekspor per bulan...', bulan);
@@ -374,8 +374,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const nomor = document.getElementById('filterSiswa').value;
         if (!nomor) { alert('Pilih siswa!'); return; }
 
-        const siswa   = getSiswas().find(s => s.nomor === nomor);
-        const absensi = getAbsensi().filter(r => r.userId === nomor);
+        const siswas  = await getSiswas();
+        const siswa   = siswas.find(s => s.nomor === nomor);
+        const absensi = (await getAbsensi()).filter(r => r.userId === nomor);
         showProgress('Membuat rekap siswa...', siswa.nama);
 
         try {
@@ -429,24 +430,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ── Init ──────────────────────────────────────────────────────────────────
-    function renderStats() {
-        const siswas  = getSiswas();
-        const absensi = getAbsensi();
-        const pelatih = getPelatih();
+    async function renderStats() {
+        const siswas    = await getSiswas();
+        const absensi   = await getAbsensi();
+        const pelatih   = await getPelatih();
         const fotoCount = siswas.filter(s=>s.foto&&s.foto.startsWith('data:')).length;
-        document.getElementById('countSiswa').textContent   = siswas.length;
-        document.getElementById('countAbsensi').textContent = absensi.length;
-        document.getElementById('countPelatih').textContent = pelatih.length;
-        document.getElementById('countFoto').textContent    = fotoCount;
+        
+        if (document.getElementById('countSiswa'))   document.getElementById('countSiswa').textContent   = siswas.length;
+        if (document.getElementById('countAbsensi')) document.getElementById('countAbsensi').textContent = absensi.length;
+        if (document.getElementById('countPelatih')) document.getElementById('countPelatih').textContent = pelatih.length;
+        if (document.getElementById('countFoto'))    document.getElementById('countFoto').textContent    = fotoCount;
 
         const sel = document.getElementById('filterSiswa');
-        siswas.forEach(s=>{
-            const o=document.createElement('option');
-            o.value=s.nomor; o.textContent=`${s.nama} (${s.nomor})`; sel.appendChild(o);
-        });
-        const m=new Date();
-        document.getElementById('filterBulan').value=`${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}`;
+        if (sel) {
+            sel.innerHTML = '<option value="">-- Pilih Siswa --</option>';
+            siswas.forEach(s=>{
+                const o=document.createElement('option');
+                o.value=s.nomor; o.textContent=`${s.nama} (${s.nomor})`; sel.appendChild(o);
+            });
+        }
+        
+        const mInput = document.getElementById('filterBulan');
+        if (mInput) {
+            const m = new Date();
+            mInput.value = `${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}`;
+        }
     }
 
-    renderStats();
+    PramukaDB.onReady(() => {
+        PramukaDB.onAttendanceChange(() => renderStats());
+        renderStats();
+    });
 });

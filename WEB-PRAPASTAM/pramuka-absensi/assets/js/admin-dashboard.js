@@ -1,13 +1,13 @@
 /**
- * Admin Dashboard Stats Engine
- * Features: Real-time aggregation, Dynamic Charting
+ * Admin Dashboard Stats Engine v2.1
+ * Features: PramukaDB Real-time Sync, Live Charts
  */
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Data Aggregation
-    function updateStats() {
-        const users = JSON.parse(localStorage.getItem('users') || '[]');
-        const records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+    async function updateStats() {
+        const users = await PramukaDB.getUsers();
+        const records = await PramukaDB.getAttendance();
         const today = new Date().toISOString().split('T')[0];
 
         // Filter Students Only
@@ -98,19 +98,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
-
     }
 
-    updateStats();
-    checkCoachStatus();
-    renderSessionStatus();
-    // Listen for storage changes to update dashboard real-time
-    window.addEventListener('storage', updateStats);
+    // Initialize DB listeners
+    PramukaDB.onReady(() => {
+        PramukaDB.onAttendanceChange(() => {
+            updateStats();
+        });
+        PramukaDB.onSessionChange(() => {
+            renderSessionStatus();
+        });
+        updateStats();
+        checkCoachStatus();
+        renderSessionStatus();
+    });
 });
 
 // ── Session Toggle UI ──────────────────────────────────────────────────────
-function renderSessionStatus() {
-    const isOpen = localStorage.getItem('attendance_session_open') === 'true';
+async function renderSessionStatus() {
+    const isOpen = await PramukaDB.getSessionOpen();
     const icon   = document.getElementById('sessionStatusIcon');
     const badge  = document.getElementById('sessionStatusBadge');
     const btn    = document.getElementById('btnToggleSession');
@@ -131,17 +137,17 @@ function renderSessionStatus() {
     }
 }
 
-function toggleAttendanceSession() {
-    const isOpen = localStorage.getItem('attendance_session_open') === 'true';
+async function toggleAttendanceSession() {
+    const isOpen = await PramukaDB.getSessionOpen();
     const newState = !isOpen;
-    localStorage.setItem('attendance_session_open', String(newState));
+    await PramukaDB.setSessionOpen(newState);
     renderSessionStatus();
 }
 window.toggleAttendanceSession = toggleAttendanceSession;
 
 // Admin Specialized Actions
 const PramukaAdmin = {
-    markCoachPresence: function() {
+    markCoachPresence: async function() {
         const user = JSON.parse(localStorage.getItem('currentUser'));
         if (!user) return;
 
@@ -149,7 +155,7 @@ const PramukaAdmin = {
         const dateStr = now.toISOString().split('T')[0];
         const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
 
-        let coachAttendance = JSON.parse(localStorage.getItem('coach_attendance') || '[]');
+        let coachAttendance = await PramukaDB.getCoachAttendance();
         
         // Prevent double marking for today
         const alreadyPresent = coachAttendance.some(a => a.nomor === user.nomor && a.date === dateStr);
@@ -159,6 +165,7 @@ const PramukaAdmin = {
         }
 
         const newRecord = {
+            id: 'coach_' + Date.now(),
             nomor: user.nomor,
             nama: user.nama,
             date: dateStr,
@@ -166,18 +173,17 @@ const PramukaAdmin = {
             role: user.role
         };
 
-        coachAttendance.push(newRecord);
-        localStorage.setItem('coach_attendance', JSON.stringify(coachAttendance));
+        await PramukaDB.addCoachAttendance(newRecord);
         
         alert('Presensi Pelatih Berhasil Dicatat!');
         checkCoachStatus();
     }
 };
 
-function checkCoachStatus() {
+async function checkCoachStatus() {
     const user = JSON.parse(localStorage.getItem('currentUser'));
     const today = new Date().toISOString().split('T')[0];
-    const coachAttendance = JSON.parse(localStorage.getItem('coach_attendance') || '[]');
+    const coachAttendance = await PramukaDB.getCoachAttendance();
     
     const record = coachAttendance.find(a => a.nomor === user.nomor && a.date === today);
     const area = document.getElementById('coachAttendanceArea');
