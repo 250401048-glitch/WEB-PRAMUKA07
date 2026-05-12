@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Absensi - Admin Pramuka</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Global Style v2.0 -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="position-relative d-inline-block mb-3">
+                <img src="" class="sidebar-admin-photo user-photo-sync rounded-pill border border-2 border-white shadow-sm"
+                    style="width: 65px; height: 65px; object-fit: cover;">
+                <span class="position-absolute bottom-0 end-0 bg-success border border-2 border-white rounded-circle p-1" style="width: 15px; height: 15px;"></span>
+            </div>
+            <h6 class="mb-0 fw-bold user-name-sync">Admin</h6>
+            <p class="small opacity-75 mb-0" style="font-size: 0.75rem;">Pembina Pramuka</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="bi bi-grid-fill"></i> <span>Dashboard</span></a></li>
+            <li><a href="absensi.html" class="active"><i class="bi bi-calendar-check-fill"></i> <span>Absensi Siswa</span></a></li>
+            <li><a href="absensi-pelatih.html"><i class="bi bi-person-badge-fill"></i> <span>Absensi Pelatih</span></a></li>
+            <li><a href="data-siswa.html"><i class="bi bi-people-fill"></i> <span>Data Siswa</span></a></li>
+            <li><a href="statistik.html"><i class="bi bi-bar-chart-fill"></i> <span>Statistik</span></a></li>
+            <li><a href="prestasi.html"><i class="bi bi-trophy-fill"></i> <span>Prestasi</span></a></li>
+            <li><a href="upload-materi.html"><i class="bi bi-cloud-arrow-up-fill"></i> <span>Materi</span></a></li>
+            <li><a href="pengumuman.html"><i class="bi bi-megaphone-fill"></i> <span>Pengumuman</span></a></li>
+            <li><a href="ekspor.html"><i class="bi bi-download"></i> <span>Ekspor Data</span></a></li>
+            <li class="mt-4 pt-3 border-top opacity-50 px-3 small fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Akun Saya</li>
+            <li><a href="profil.html"><i class="bi bi-person-circle"></i> <span>Profil Admin</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="../login.html" class="btn btn-soft-danger w-100 fw-bold text-danger py-3 rounded-4 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-box-arrow-left"></i> Keluar
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="top-navbar">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-light d-lg-none me-3" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h5 class="mb-0 fw-bold">Data Kehadiran Siswa</h5>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="text-end me-3 d-none d-sm-block">
+                    <p class="mb-0 fw-bold small user-name-sync">Admin</p>
+                    <p class="mb-0 text-muted small">Pembina Pramuka</p>
+                </div>
+                <img src="" class="rounded-circle user-photo-sync" width="40">
+            </div>
+        </nav>
+
+        <div class="content-body">
+            <div class="card border-0 animate-up">
+                <div class="card-header border-0 bg-white py-4 px-4">
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-6">
+                            <h4 class="fw-bold mb-1">Manajemen Absensi</h4>
+                            <p class="text-muted small mb-0">Kelola dan tinjau data kehadiran anggota</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <button class="btn btn-success px-4 py-2" data-bs-toggle="modal" data-bs-target="#modalAbsen">
+                                <i class="bi bi-plus-lg me-2"></i> Tambah Absensi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="px-4 pb-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-search"></i></span>
+                                <input type="text" id="searchAbsen" class="form-control bg-light border-0" placeholder="Cari Nama atau NISN...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="filterStatus" class="form-select bg-light border-0">
+                                <option value="all">Semua Status</option>
+                                <option value="Hadir">Hadir</option>
+                                <option value="Izin">Izin</option>
+                                <option value="Alpha">Alpha</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive rounded-4 border">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4 border-0 py-3">No</th>
+                                    <th class="border-0 py-3">Informasi Siswa</th>
+                                    <th class="border-0 py-3">Tanggal</th>
+                                    <th class="border-0 py-3">Waktu</th>
+                                    <th class="border-0 py-3">Status</th>
+                                    <th class="border-0 py-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="absensiTableBody">
+                                <!-- Data populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah -->
+    <div class="modal fade" id="modalAbsen" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Input Absensi Manual</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="absenForm">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Nomor Anggota (NISN)</label>
+                            <input type="text" id="inpId" class="form-control" placeholder="Masukkan NISN siswa" required>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-bold">Status Kehadiran</label>
+                            <select id="inpStatus" class="form-select" required>
+                                <option value="Hadir">Hadir</option>
+                                <option value="Izin">Izin</option>
+                                <option value="Alpha">Alpha</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success px-4">Simpan Data</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/absensi.js"></script>
+</body>
+</html>

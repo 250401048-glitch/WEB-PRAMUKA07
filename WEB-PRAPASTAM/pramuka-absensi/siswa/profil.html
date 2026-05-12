@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Saya - Siswa Pramuka</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Global Style v2.0 -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .profile-banner-small { height: 120px; background: linear-gradient(135deg, var(--p-green), var(--p-dark)); }
+        .avatar-wrapper { width: 120px; height: 120px; margin-top: -60px; position: relative; display: inline-block; }
+        .avatar-img { width: 100%; height: 100%; border-radius: 50%; border: 5px solid white; object-fit: cover; background: white; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Siswa -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="position-relative d-inline-block mb-3">
+                <img src="" class="user-photo-sync rounded-pill border border-2 border-white shadow-sm"
+                    style="width: 65px; height: 65px; object-fit: cover;">
+            </div>
+            <h6 class="mb-0 fw-bold user-name-sync">Anggota</h6>
+            <p class="small opacity-75 mb-0" style="font-size: 0.75rem;">Siswa SMPN 7 Tambang</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="bi bi-grid-fill"></i> <span>Dashboard</span></a></li>
+            <li><a href="absen.html"><i class="bi bi-qr-code-scan"></i> <span>Absensi</span></a></li>
+            <li><a href="riwayat.html"><i class="bi bi-clock-history"></i> <span>Riwayat Saya</span></a></li>
+            <li><a href="materi.html"><i class="bi bi-journal-bookmark-fill"></i> <span>Materi Belajar</span></a></li>
+            <li><a href="prestasi.html"><i class="bi bi-trophy-fill"></i> <span>Prestasi</span></a></li>
+            <li class="mt-4 pt-3 border-top opacity-50 px-3 small fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Pengaturan</li>
+            <li><a href="profil.html" class="active"><i class="bi bi-person-circle"></i> <span>Profil Saya</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="../login.html" class="btn btn-soft-danger w-100 fw-bold text-danger py-3 rounded-4 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-box-arrow-left"></i> Keluar
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="top-navbar">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-light d-lg-none me-3" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h5 class="mb-0 fw-bold">Pengaturan Profil</h5>
+            </div>
+            <img src="" class="rounded-circle user-photo-sync" width="40">
+        </nav>
+
+        <div class="content-body p-4">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden animate-fade-in">
+                        <div class="profile-banner-small"></div>
+                        <div class="px-5 pb-5 text-center">
+                            <div class="avatar-wrapper">
+                                <img src="" class="avatar-img user-photo-sync" id="profImg">
+                                <input type="file" id="inpAvatar" class="d-none" accept="image/*">
+                                <button class="btn btn-accent btn-sm rounded-circle position-absolute bottom-0 end-0 p-2 border-0 shadow" onclick="document.getElementById('inpAvatar').click()">
+                                    <i class="bi bi-camera-fill"></i>
+                                </button>
+                            </div>
+                            <h4 class="fw-bold mt-3 mb-1 user-name-sync">Nama Anggota</h4>
+                            <p class="text-muted small mb-4">Penggalang Ramu</p>
+                            <hr>
+                            <div class="row g-3 text-start mt-4">
+                                <div class="col-md-6">
+                                    <p class="small text-muted mb-1">Nomor Anggota (NISN)</p>
+                                    <p class="fw-bold" id="profNisn">---</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="small text-muted mb-1">Email</p>
+                                    <p class="fw-bold" id="profEmail">---</p>
+                                </div>
+                            </div>
+                            <button class="btn btn-success mt-4 px-5 rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#modalEdit">Edit Data Diri</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit Profile -->
+    <div class="modal fade" id="modalEdit" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Update Profil</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editForm">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Nama Lengkap</label>
+                            <input type="text" id="inpNama" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Email</label>
+                            <input type="email" id="inpEmail" class="form-control" required>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-bold">Password Baru</label>
+                            <input type="password" id="inpPass" class="form-control" placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success px-4">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/profil-siswa.js"></script>
+</body>
+</html>

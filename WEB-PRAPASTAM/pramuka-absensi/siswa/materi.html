@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materi Belajar - Siswa Pramuka</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Global Style v2.0 -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .pdf-icon-card { width: 55px; height: 55px; background: #FFEBEE; color: #F44336; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+        .materi-card-inner { display: flex; align-items: center; gap: 15px; padding: 15px; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Siswa -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="position-relative d-inline-block mb-3">
+                <img src="" class="user-photo-sync rounded-pill border border-2 border-white shadow-sm"
+                    style="width: 65px; height: 65px; object-fit: cover;">
+            </div>
+            <h6 class="mb-0 fw-bold user-name-sync">Anggota</h6>
+            <p class="small opacity-75 mb-0" style="font-size: 0.75rem;">Siswa SMPN 7 Tambang</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="bi bi-grid-fill"></i> <span>Dashboard</span></a></li>
+            <li><a href="absen.html"><i class="bi bi-qr-code-scan"></i> <span>Absensi</span></a></li>
+            <li><a href="riwayat.html"><i class="bi bi-clock-history"></i> <span>Riwayat Saya</span></a></li>
+            <li><a href="materi.html" class="active"><i class="bi bi-journal-bookmark-fill"></i> <span>Materi Belajar</span></a></li>
+            <li><a href="prestasi.html"><i class="bi bi-trophy-fill"></i> <span>Prestasi</span></a></li>
+            <li class="mt-4 pt-3 border-top opacity-50 px-3 small fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Pengaturan</li>
+            <li><a href="profil.html"><i class="bi bi-person-circle"></i> <span>Profil Saya</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="../login.html" class="btn btn-soft-danger w-100 fw-bold text-danger py-3 rounded-4 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-box-arrow-left"></i> Keluar
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="top-navbar">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-light d-lg-none me-3" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h5 class="mb-0 fw-bold">Pusat Unduhan Materi</h5>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <input type="text" id="searchMateri" class="form-control form-control-sm d-none d-md-block" placeholder="Cari materi..." style="width: 200px;">
+                <img src="" class="rounded-circle user-photo-sync" width="40">
+            </div>
+        </nav>
+
+        <div class="content-body p-4">
+            <div class="row g-4" id="materiContainer">
+                <!-- Data populated by JS -->
+            </div>
+            <div id="emptyState" class="text-center py-5 d-none">
+                <i class="bi bi-journal-x text-muted display-1"></i>
+                <h4 class="fw-bold mt-3 text-muted">Materi belum tersedia</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/materi-siswa.js"></script>
+</body>
+</html>

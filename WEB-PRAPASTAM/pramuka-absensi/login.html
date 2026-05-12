@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk ke Akun - Absensi Pramuka</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Global Style v2.0 -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f4f7f5 0%, #e8f5e9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .login-card {
+            border: none;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(46, 125, 50, 0.1);
+        }
+        .login-sidebar {
+            background: linear-gradient(135deg, var(--p-green), var(--p-green-dark));
+            padding: 60px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .nav-pills-custom .nav-link {
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 12px 25px;
+            transition: 0.3s;
+            border-radius: 15px;
+        }
+        .nav-pills-custom .nav-link.active {
+            background: var(--p-green-soft);
+            color: var(--p-green);
+        }
+        .form-control-custom {
+            background: var(--bg-light);
+            border: 2px solid transparent;
+            padding: 15px 20px;
+            border-radius: 18px;
+            transition: 0.3s;
+        }
+        .form-control-custom:focus {
+            background: white;
+            border-color: var(--p-green-light);
+            box-shadow: 0 10px 20px rgba(46, 125, 50, 0.05);
+        }
+        .shake-animation { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-10">
+                <div class="card login-card animate-up">
+                    <div class="row g-0">
+                        <!-- Branding Side -->
+                        <div class="col-lg-5 login-sidebar d-none d-lg-flex">
+                            <div class="mb-5">
+                                <div class="bg-white bg-opacity-20 rounded-4 p-3 d-inline-block mb-4">
+                                    <i class="bi bi-shield-shaded fs-1"></i>
+                                </div>
+                                <h1 class="fw-bold display-5 mb-3">Portal<br>Pramuka</h1>
+                                <p class="opacity-75 lead">Sistem Absensi & Kegiatan Digital Terpadu SMPN 7 Tambang.</p>
+                            </div>
+                            <div class="mt-auto">
+                                <div class="d-flex align-items-center gap-3 bg-white bg-opacity-10 p-3 rounded-4">
+                                    <i class="bi bi-info-circle fs-4"></i>
+                                    <p class="small mb-0">Pastikan koneksi internet stabil saat melakukan absensi.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Side -->
+                        <div class="col-lg-7 bg-white p-4 p-md-5">
+                            <div class="d-flex justify-content-between align-items-center mb-5">
+                                <div>
+                                    <h2 class="fw-bold mb-1">Selamat Datang</h2>
+                                    <p class="text-muted small">Silakan masuk untuk melanjutkan</p>
+                                </div>
+                                <a href="index.html" class="btn btn-light rounded-circle p-2">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            </div>
+
+                            <!-- User Type Selector -->
+                            <ul class="nav nav-pills nav-pills-custom mb-5 bg-light p-1 rounded-4" id="loginTabs">
+                                <li class="nav-item flex-grow-1">
+                                    <button class="nav-link active w-100" data-bs-toggle="pill" data-bs-target="#tab-siswa">
+                                        <i class="bi bi-person-badge me-2"></i> Siswa
+                                    </button>
+                                </li>
+                                <li class="nav-item flex-grow-1">
+                                    <button class="nav-link w-100" data-bs-toggle="pill" data-bs-target="#tab-admin">
+                                        <i class="bi bi-shield-lock me-2"></i> Admin
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content">
+                                <!-- Siswa Form -->
+                                <div class="tab-pane fade show active" id="tab-siswa">
+                                    <form id="loginFormSiswa">
+                                        <div class="alert alert-soft-danger d-none mb-4" id="errorSiswa">
+                                            <i class="bi bi-exclamation-circle me-2"></i> Akun tidak ditemukan atau password salah.
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="form-label small fw-bold text-uppercase opacity-75">Email atau NISN</label>
+                                            <input type="text" class="form-control form-control-custom" placeholder="222301001" required>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="form-label small fw-bold text-uppercase opacity-75">Kata Sandi</label>
+                                            <input type="password" class="form-control form-control-custom" placeholder="••••••••" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-success w-100 py-3 fw-bold rounded-4 shadow-sm mt-3">
+                                            Masuk Sebagai Siswa
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Admin Form -->
+                                <div class="tab-pane fade" id="tab-admin">
+                                    <form id="loginFormAdmin">
+                                        <div class="alert alert-soft-danger d-none mb-4" id="errorAdmin">
+                                            <i class="bi bi-exclamation-circle me-2"></i> Identitas admin tidak valid.
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="form-label small fw-bold text-uppercase opacity-75">ID Admin / Email</label>
+                                            <input type="text" class="form-control form-control-custom" placeholder="admin@pramuka.com" required>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="form-label small fw-bold text-uppercase opacity-75">Kata Sandi Admin</label>
+                                            <input type="password" class="form-control form-control-custom" placeholder="••••••••" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-success w-100 py-3 fw-bold rounded-4 shadow-sm mt-3">
+                                            Masuk Sebagai Pembina
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-5">
+                                <p class="text-muted">Belum punya akun? <a href="register.html" class="text-pramuka fw-bold text-decoration-none border-bottom border-2 border-success">Daftar Sekarang</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/login.js"></script>
+</body>
+</html>
+

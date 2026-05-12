@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presensi Kehadiran - Siswa Pramuka</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Global Style v2.0 -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .clock-box { font-size: 3.5rem; font-weight: 700; color: var(--p-green); line-height: 1; margin-bottom: 10px; }
+        .status-badge-live { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; background: #E8F5E9; color: var(--p-green); border-radius: 50px; font-weight: 600; font-size: 0.9rem; margin-bottom: 20px; }
+        .pulse-icon { width: 10px; height: 10px; background: var(--p-green); border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Siswa -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="position-relative d-inline-block mb-3">
+                <img src="" class="user-photo-sync rounded-pill border border-2 border-white shadow-sm"
+                    style="width: 65px; height: 65px; object-fit: cover;">
+            </div>
+            <h6 class="mb-0 fw-bold user-name-sync">Anggota</h6>
+            <p class="small opacity-75 mb-0" style="font-size: 0.75rem;">Siswa SMPN 7 Tambang</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="bi bi-grid-fill"></i> <span>Dashboard</span></a></li>
+            <li><a href="absen.html" class="active"><i class="bi bi-qr-code-scan"></i> <span>Absensi</span></a></li>
+            <li><a href="riwayat.html"><i class="bi bi-clock-history"></i> <span>Riwayat Saya</span></a></li>
+            <li><a href="materi.html"><i class="bi bi-journal-bookmark-fill"></i> <span>Materi Belajar</span></a></li>
+            <li><a href="prestasi.html"><i class="bi bi-trophy-fill"></i> <span>Prestasi</span></a></li>
+            <li class="mt-4 pt-3 border-top opacity-50 px-3 small fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Pengaturan</li>
+            <li><a href="profil.html"><i class="bi bi-person-circle"></i> <span>Profil Saya</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="../login.html" class="btn btn-soft-danger w-100 fw-bold text-danger py-3 rounded-4 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-box-arrow-left"></i> Keluar
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <nav class="top-navbar">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-light d-lg-none me-3" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h5 class="mb-0 fw-bold">Presensi Kehadiran</h5>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="text-end me-3 d-none d-sm-block">
+                    <p class="mb-0 fw-bold small user-name-sync" id="topName">Siswa</p>
+                    <p class="mb-0 text-muted small" id="topNisn">Anggota Pramuka</p>
+                </div>
+                <img src="" class="rounded-circle user-photo-sync" width="40">
+            </div>
+        </nav>
+
+        <div class="content-body">
+            <div style="max-width: 600px; margin: 0 auto;">
+
+                <!-- Locked State (shown when session is closed) -->
+                <div class="card border-0 p-5 text-center animate-up" id="sessionLockedBox">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-4"
+                         style="width: 100px; height: 100px; background: #FFEBEE;">
+                        <i class="bi bi-lock-fill" style="font-size: 3rem; color: #d32f2f;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Sesi Absensi Belum Dibuka</h4>
+                    <p class="text-muted">Pembina belum membuka sesi absensi hari ini. Silakan tunggu sampai sesi dibuka oleh admin/pembina.</p>
+                    <span class="badge bg-danger rounded-pill px-4 py-2 mt-2">
+                        <i class="bi bi-x-circle me-1"></i> Ditutup
+                    </span>
+                </div>
+
+                <!-- Normal Attendance Card (shown when session is open) -->
+                <div class="card border-0 p-4 p-md-5 animate-up d-none" id="absenMainCard">
+                    <div class="text-center mb-5">
+                        <div class="status-badge-live mb-4"><div class="pulse-icon"></div> Waktu Presensi Aktif</div>
+                        <div class="clock-box mb-2" id="liveClock" style="font-size: 4.5rem; letter-spacing: -2px;">00:00:00</div>
+                        <div class="text-muted fw-bold" id="liveDate" style="font-size: 1.1rem;">Memuat tanggal...</div>
+                    </div>
+
+                    <div id="absenActionBox">
+                        <div class="text-center mb-4">
+                            <h4 class="fw-bold">Siap untuk Berlatih?</h4>
+                            <p class="text-muted small">Pastikan kamu berada di lokasi kegiatan sebelum menekan tombol.</p>
+                        </div>
+                        <div class="d-grid gap-3">
+                            <button class="btn btn-success py-3 fw-bold rounded-4 shadow-sm" id="btnHadir">
+                                <i class="bi bi-check2-circle me-2 fs-5"></i> KONFIRMASI KEHADIRAN
+                            </button>
+                            <button class="btn btn-outline-warning py-3 fw-bold rounded-4" data-bs-toggle="modal" data-bs-target="#modalIzin">
+                                <i class="bi bi-envelope-paper me-2 fs-5"></i> AJUKAN IZIN
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="successBox" class="text-center d-none">
+                        <i class="bi bi-patch-check-fill text-success display-1 mb-3"></i>
+                        <h4 class="fw-bold">Berhasil Presensi!</h4>
+                        <p class="text-muted small">Terima kasih telah melakukan absensi hari ini.</p>
+                        <div class="bg-light p-3 rounded-4 mt-3">
+                            <p class="mb-1 small fw-bold">Status: <span class="text-success" id="resultStatus">---</span></p>
+                            <p class="mb-0 small fw-bold">Waktu: <span id="resultTime">---</span></p>
+                        </div>
+                        <a href="dashboard.html" class="btn btn-light mt-4 px-4 rounded-pill">Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Izin -->
+    <div class="modal fade" id="modalIzin" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Konfirmasi Izin</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Alasan Izin</label>
+                        <select id="inpAlasan" class="form-select">
+                            <option value="Sakit">Sakit</option>
+                            <option value="Acara Keluarga">Acara Keluarga</option>
+                            <option value="Ujian Sekolah">Ujian Sekolah</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <textarea id="inpKet" class="form-control" rows="3" placeholder="Opsional..."></textarea>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-warning px-4 fw-bold" id="btnConfirmIzin">Kirim Izin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/absen.js"></script>
+</body>
+</html>
